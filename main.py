@@ -39,7 +39,17 @@ def main() -> int:
             f.write(text)
         print("wrote %s (local fallback)" % output, file=sys.stderr)
 
-    print(text)
+    # Round-trip check: the file the judges read must be byte-identical
+    # to the validated text, so a stray newline or encoding slip fails
+    # here instead of at grading time.
+    with open(output, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        print("round-trip mismatch: wrote %d chars, read back %d"
+              % (len(text), len(written)), file=sys.stderr)
+        return 1
+
+    print("%s (%d chars)" % (text, len(text)))
     return 0
 
 
